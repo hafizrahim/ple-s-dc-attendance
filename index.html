@@ -138,30 +138,40 @@
   }
 
   
+  
   // Register Service Worker and detect updates
   let swRegistration;
   let updateApproved = false;
-  
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
+      const updateMessage = document.getElementById("updateMessage");
+      const updateButton = document.getElementById("updateButton");
+
       try {
         swRegistration = await navigator.serviceWorker.register(
           "./service-worker.js"
         );
-  
-        await swRegistration.update();
-  
+
         function showUpdate() {
-          if (swRegistration.waiting) {
-            document.getElementById("updateMessage").style.display = "block";
+          if (swRegistration.waiting && navigator.serviceWorker.controller) {
+            updateMessage.style.display = "block";
           }
         }
-  
+
+        function checkForUpdates() {
+          swRegistration.update().catch(error => {
+            console.error("Update check failed:", error);
+          });
+        }
+
         showUpdate();
-  
+
         swRegistration.addEventListener("updatefound", () => {
           const newWorker = swRegistration.installing;
-  
+
+          if (!newWorker) return;
+
           newWorker.addEventListener("statechange", () => {
             if (
               newWorker.state === "installed" &&
@@ -171,28 +181,40 @@
             }
           });
         });
-  
-        document.getElementById("updateButton").addEventListener("click", () => {
-          if (swRegistration.waiting) {
-            updateApproved = true;
-        
-            swRegistration.waiting.postMessage({
-              type: "SKIP_WAITING"
-            });
+
+        updateButton.addEventListener("click", () => {
+          if (!swRegistration.waiting) {
+            checkForUpdates();
+            return;
           }
+
+          updateApproved = true;
+
+          swRegistration.waiting.postMessage({
+            type: "SKIP_WAITING"
+          });
         });
-  
+
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (updateApproved) {
             window.location.reload();
           }
         });
-  
+
+        // Check again when the user returns to the app
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            checkForUpdates();
+            showUpdate();
+          }
+        });
+
       } catch (error) {
         console.error("Service Worker registration failed:", error);
       }
     });
   }
+
 
 
   // Android installation
