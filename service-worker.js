@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "dc-attendance-v3";
+const CACHE_NAME = "dc-attendance-v4";
 
 const APP_FILES = [
   "./",
@@ -10,16 +10,15 @@ const APP_FILES = [
   "./apple-touch-icon.png"
 ];
 
-// Install: cache essential PWA files
+// Install new version
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
   );
 });
 
-// Activate: remove old application caches
+// Activate and clean old caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
@@ -37,12 +36,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch: serve cached app when offline
+// Allow user to activate new version
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+// Fetch handler
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Only handle GET requests from this PWA origin
   if (
     request.method !== "GET" ||
     url.origin !== self.location.origin
@@ -50,7 +55,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigation: network first, cached launcher as fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -60,7 +64,6 @@ self.addEventListener("fetch", (event) => {
 
             caches.open(CACHE_NAME)
               .then((cache) => cache.put("./index.html", copy));
-
           }
 
           return response;
@@ -75,13 +78,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static files: cache first, network fallback
   event.respondWith(
     caches.match(request)
       .then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+        if (cachedResponse) return cachedResponse;
 
         return fetch(request).then((response) => {
           if (response.ok) {
