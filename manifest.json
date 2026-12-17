@@ -1,0 +1,13 @@
+
+{
+  "name": "PLE/S DC Daily Attendance",
+  "short_name": "DC Attendance",
+  "description": "Daily Staff Attendance System",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f2937",
+  "orientation": "portrait"
+}
+  
