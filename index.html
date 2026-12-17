@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2937">
+
+  <title>PLE/S DC Daily Attendance</title>
+
+  <link rel="manifest" href="./manifest.json">
+</head>
+
+<body>
+  <h2>PLE/S DC Daily Attendance</h2>
+  <p>Opening attendance system...</p>
+
+  <button onclick="openAttendance()">
+    Open Attendance System
+  </button>
+
+  <script>
+    const APP_URL = "https://script.google.com/macros/s/AKfycbxYAainbwZz0n1a5zvRR0Ax7QPuInIG9QRfUMWjiRtVV-swY8cqwJrwS8m8Kdrw9pAB/exec";
+
+    function openAttendance() {
+      window.location.href = APP_URL;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => console.error("Service Worker:", error));
+      });
+    }
+  </script>
+</body>
+</html>
