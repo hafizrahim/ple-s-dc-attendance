@@ -83,7 +83,16 @@
     <button onclick="openAttendance()">
       Open Attendance System
     </button>
-
+    
+    <div id="offlineMessage" style="display:none; margin-top:20px; padding:15px; background:#fff7ed; border-radius:10px; color:#9a3412;">
+      <strong>No Internet Connection</strong>
+      <p>
+        You are currently offline. Please connect to the internet
+        to access the attendance system and submit your attendance.
+      </p>
+      <button onclick="retryConnection()">Try Again</button>
+    </div>
+    
     <button id="installButton">
       Install Attendance App
     </button>
@@ -93,55 +102,76 @@
     </p>
   </div>
 
-  <script>
-    const APP_URL =
-      "https://script.google.com/macros/s/AKfycbxYAainbwZz0n1a5zvRR0Ax7QPuInIG9QRfUMWjiRtVV-swY8cqwJrwS8m8Kdrw9pAB/exec";
+  
+<script>
+  const APP_URL =
+    "https://script.google.com/macros/s/AKfycbxYAainbwZz0n1a5zvRR0Ax7QPuInIG9QRfUMWjiRtVV-swY8cqwJrwS8m8Kdrw9pAB/exec";
 
-    function openAttendance() {
-      window.location.href = APP_URL;
+  function openAttendance() {
+    if (!navigator.onLine) {
+      document.getElementById("offlineMessage").style.display = "block";
+      return;
     }
 
-    // Register service worker
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => console.error(error));
-      });
+    document.getElementById("offlineMessage").style.display = "none";
+    window.location.href = APP_URL;
+  }
+
+  function retryConnection() {
+    if (navigator.onLine) {
+      openAttendance();
+    } else {
+      document.getElementById("offlineMessage").style.display = "block";
     }
+  }
 
-    // Android installation
-    let deferredPrompt;
-
-    const installButton =
-      document.getElementById("installButton");
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredPrompt = event;
-      installButton.style.display = "block";
+  // Register service worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .catch(error => console.error(error));
     });
+  }
 
-    installButton.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
+  // Android installation
+  let deferredPrompt;
 
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
+  const installButton = document.getElementById("installButton");
 
-      deferredPrompt = null;
-      installButton.style.display = "none";
-    });
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    installButton.style.display = "block";
+  });
 
-    // iPhone instructions
-    const isIOS =
-      /iphone|ipad|ipod/i.test(navigator.userAgent);
+  installButton.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
 
-    const isStandalone =
-      window.navigator.standalone === true;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
 
-    if (isIOS && !isStandalone) {
-      document.getElementById("installNote").textContent =
-        "To install: Open in Safari, tap Share, then Add to Home Screen.";
-    }
-  </script>
+    deferredPrompt = null;
+    installButton.style.display = "none";
+  });
+
+  // iPhone instructions
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+
+  if (isIOS && !isStandalone) {
+    document.getElementById("installNote").textContent =
+      "To install: Open in Safari, tap Share, then Add to Home Screen.";
+  }
+
+  // Internet connection monitoring
+  window.addEventListener("online", () => {
+    document.getElementById("offlineMessage").style.display = "none";
+  });
+
+  window.addEventListener("offline", () => {
+    document.getElementById("offlineMessage").style.display = "block";
+  });
+</script>
+
 </body>
 </html>
