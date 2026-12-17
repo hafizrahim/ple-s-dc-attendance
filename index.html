@@ -278,7 +278,8 @@
     document.getElementById("offlineMessage").style.display = "block";
   });
 </script>
-  <script type="module">
+  
+<script type="module">
   import { initializeApp } from
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
@@ -296,8 +297,13 @@
 
   const VAPID_KEY = "BIxhNXnPJYBknDrBabJzc37exRUie_c5GaL-tBxYyPW-8BgBEkQyj6aZhWzXHzj3aBsQxh9DaDiHAn-m8bCku_o";
 
+  const APP_URL =
+    "https://script.google.com/macros/s/AKfycbxYAainbwZz0n1a5zvRR0Ax7QPuInIG9QRfUMWjiRtVV-swY8cqwJrwS8m8Kdrw9pAB/exec";
+
   const app = initializeApp(firebaseConfig);
   const messaging = getMessaging(app);
+
+  let currentFcmToken = "";
 
   document.getElementById("enableNotifications")
     .addEventListener("click", async () => {
@@ -323,14 +329,61 @@
           return;
         }
 
-        console.log("FCM Token:", token);
+        currentFcmToken = token;
         alert("Notifications enabled successfully.");
 
-        } catch (error) {
-          console.error("FCM Error:", error);
-          alert("Error: " + error.code + "\n" + error.message);
-        }
+      } catch (error) {
+        console.error("FCM Error:", error);
+        alert("Error: " + error.code + "\n" + error.message);
+      }
+    });
+
+  document.getElementById("linkDevice")
+    .addEventListener("click", async () => {
+      const code = document.getElementById("pairingCode").value.trim();
+      const message = document.getElementById("pairingMsg");
+
+      if (!currentFcmToken) {
+        message.textContent = "Enable notifications first.";
+        return;
+      }
+
+      if (!code) {
+        message.textContent = "Please enter your pairing code.";
+        return;
+      }
+
+      message.textContent = "Sending registration request...";
+
+      const deviceType = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? "iOS"
+        : /android/i.test(navigator.userAgent)
+          ? "Android"
+          : "Desktop";
+
+      try {
+        await fetch(APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+          },
+          body: JSON.stringify({
+            code: code,
+            fcmToken: currentFcmToken,
+            deviceType: deviceType
+          })
+        });
+
+        message.textContent =
+          "Request sent. Please verify device registration in Google Sheets.";
+
+      } catch (error) {
+        console.error("Pairing Error:", error);
+        message.textContent = "Unable to send registration request.";
+      }
     });
 </script>
+
 </body>
 </html>
