@@ -83,7 +83,19 @@
     <button onclick="openAttendance()">
       Open Attendance System
     </button>
+
     
+    <div id="updateMessage" style="display:none; margin-top:20px; padding:15px; background:#eff6ff; border-radius:10px; color:#1e40af; text-align:left;">
+      <strong>App Update Available</strong>
+      <p>
+        A new version of PLE/S DC Daily Attendance is available.
+        Update now to get the latest improvements.
+      </p>
+      <button id="updateButton" style="background:#2563eb; color:white;">
+        Update Now
+      </button>
+    </div>
+
     <div id="offlineMessage" style="display:none; margin-top:20px; padding:15px; background:#fff7ed; border-radius:10px; color:#9a3412;">
       <strong>No Internet Connection</strong>
       <p>
@@ -125,13 +137,62 @@
     }
   }
 
-  // Register service worker
+  
+  // Register Service Worker and detect updates
+  let swRegistration;
+  let refreshing = false;
+  
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .catch(error => console.error(error));
+    window.addEventListener("load", async () => {
+      try {
+        swRegistration = await navigator.serviceWorker.register(
+          "./service-worker.js"
+        );
+  
+        await swRegistration.update();
+  
+        function showUpdate() {
+          if (swRegistration.waiting) {
+            document.getElementById("updateMessage").style.display = "block";
+          }
+        }
+  
+        showUpdate();
+  
+        swRegistration.addEventListener("updatefound", () => {
+          const newWorker = swRegistration.installing;
+  
+          newWorker.addEventListener("statechange", () => {
+            if (
+              newWorker.state === "installed" &&
+              navigator.serviceWorker.controller
+            ) {
+              showUpdate();
+            }
+          });
+        });
+  
+        document.getElementById("updateButton").addEventListener("click", () => {
+          if (swRegistration.waiting) {
+            swRegistration.waiting.postMessage({
+              type: "SKIP_WAITING"
+            });
+          }
+        });
+  
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+  
+      } catch (error) {
+        console.error("Service Worker registration failed:", error);
+      }
     });
   }
+
 
   // Android installation
   let deferredPrompt;
