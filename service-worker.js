@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "dc-attendance-v5";
+const CACHE_NAME = "dc-attendance-v6";
 
 const APP_FILES = [
   "./",
