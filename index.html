@@ -4,33 +4,143 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f2937">
 
   <title>PLE/S DC Daily Attendance</title>
 
+  <meta name="theme-color" content="#1f2937">
+  <meta name="description" content="PLE/S DC Daily Attendance System">
+
+  <!-- Android PWA -->
   <link rel="manifest" href="./manifest.json">
+
+  <!-- iPhone PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DC Attendance">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+      margin: 0;
+      padding: 24px;
+      color: #1f2937;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 60px auto;
+      background: white;
+      padding: 30px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.08);
+    }
+
+    h2 {
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #1f2937;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #installButton {
+      background: #2563eb;
+      display: none;
+    }
+
+    .note {
+      font-size: 13px;
+      margin-top: 20px;
+    }
+  </style>
 </head>
 
 <body>
-  <h2>PLE/S DC Daily Attendance</h2>
-  <p>Opening attendance system...</p>
+  <div class="container">
+    <h2>PLE/S DC Daily Attendance</h2>
 
-  <button onclick="openAttendance()">
-    Open Attendance System
-  </button>
+    <p>
+      Daily Staff Attendance System
+    </p>
+
+    <button onclick="openAttendance()">
+      Open Attendance System
+    </button>
+
+    <button id="installButton">
+      Install Attendance App
+    </button>
+
+    <p class="note" id="installNote">
+      You can add this application to your home screen.
+    </p>
+  </div>
 
   <script>
-    const APP_URL = "https://script.google.com/macros/s/AKfycbxYAainbwZz0n1a5zvRR0Ax7QPuInIG9QRfUMWjiRtVV-swY8cqwJrwS8m8Kdrw9pAB/exec";
+    const APP_URL =
+      "https://script.google.com/macros/s/AKfycbxYAainbwZz0n1a5zvRR0Ax7QPuInIG9QRfUMWjiRtVV-swY8cqwJrwS8m8Kdrw9pAB/exec";
 
     function openAttendance() {
       window.location.href = APP_URL;
     }
 
+    // Register service worker
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => console.error("Service Worker:", error));
+          .catch(error => console.error(error));
       });
+    }
+
+    // Android installation
+    let deferredPrompt;
+
+    const installButton =
+      document.getElementById("installButton");
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installButton.style.display = "block";
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+
+      deferredPrompt = null;
+      installButton.style.display = "none";
+    });
+
+    // iPhone instructions
+    const isIOS =
+      /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    const isStandalone =
+      window.navigator.standalone === true;
+
+    if (isIOS && !isStandalone) {
+      document.getElementById("installNote").textContent =
+        "To install: Open in Safari, tap Share, then Add to Home Screen.";
     }
   </script>
 </body>
