@@ -308,10 +308,10 @@
         console.log("FCM Token:", token);
         alert("Notifications enabled successfully.");
 
-      } catch (error) {
-        console.error(error);
-        alert("Notification setup failed. Please try again.");
-      }
+        } catch (error) {
+          console.error("FCM Error:", error);
+          alert("Error: " + error.code + "\n" + error.message);
+        }
     });
 </script>
 </body>
