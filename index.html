@@ -112,6 +112,28 @@
     <p class="note" id="installNote">
       You can add this application to your home screen.
     </p>
+    <div style="margin-top:20px;">
+  <button id="enableNotifications">
+    Enable Notifications
+  </button>
+
+  <div style="margin-top:20px;">
+    <label for="pairingCode">Pairing Code</label>
+    <input
+      id="pairingCode"
+      type="text"
+      placeholder="Enter code from Admin Portal"
+      autocomplete="off"
+      style="width:100%;padding:12px;box-sizing:border-box;margin-top:8px;"
+    >
+
+    <button id="linkDevice">
+      Link This Device
+    </button>
+
+    <p id="pairingMsg"></p>
+  </div>
+</div>
   </div>
 
   
@@ -256,10 +278,6 @@
     document.getElementById("offlineMessage").style.display = "block";
   });
 </script>
-<button id="enableNotifications"
-  style="display:block;margin:15px auto;padding:12px 20px;">
-  Enable Notifications
-</button>
   <script type="module">
   import { initializeApp } from
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
