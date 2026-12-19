@@ -1,3 +1,4 @@
+
 // Firebase Cloud Messaging
 importScripts(
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"
@@ -19,17 +20,22 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title ||
-    "PLE/S DC Attendance";
+  const title =
+    payload.data?.title || "PLE/S DC Attendance";
 
   const options = {
-    body: payload.notification?.body ||
+    body:
+      payload.data?.body ||
       "You have an attendance reminder.",
-    icon: "./icon-192.png"
+    icon: "./icon-192.png",
+    data: {
+      url: "./"
+    }
   };
 
-  self.registration.showNotification(title, options);
+  return self.registration.showNotification(title, options);
 });
+
 const CACHE_NAME = "dc-attendance-v6";
 
 const APP_FILES = [
